@@ -1,0 +1,90 @@
+{% extends 'gameland/base.html' %}
+{% load static %}
+
+{% block title %}ورود مشتری | منوی گیم‌لند{% endblock %}
+
+{% block body_wrapper %}
+<div class="login-screen">
+  <div class="live-bg" aria-hidden="true">
+    <img class="live-bg-img" src="{% static 'images/login-backdrop.jpg' %}" alt="" />
+    <div class="live-bg-scrim"></div>
+    <canvas id="live-bg-canvas" class="live-bg-canvas"></canvas>
+  </div>
+
+  <button type="button" id="login-theme-btn" class="login-theme-btn">تغییر تم روشن / تیره</button>
+
+  <div class="glass-login-card">
+    <div class="glass-login-glow"></div>
+    <div class="login-brand-badge">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9.57 12.46 6.52 15.51M6.55 12.49l3.05 3.05M13.5 13h.01M16.5 15h.01"/>
+        <path d="M9 22h6c5 0 7-2 7-7v-2c0-4-2-6-6-6H8c-4 0-6 2-6 6v2c0 5 2 7 7 7Z"/>
+      </svg>
+    </div>
+
+    <h1 class="login-title">منوی دیجیتال گیم‌لند</h1>
+    <p class="login-subtitle">نام و شماره موبایل خود را وارد کنید تا لیست بازی‌ها بر اساس مدل کنسول شما آماده شود.</p>
+
+    <form method="post" action="{% url 'gameland:login' %}">
+      {% csrf_token %}
+
+      <div class="form-field">
+        <label class="form-label" for="id_username">نام کاربری یا نام مشتری</label>
+        <div class="glass-input-wrap">
+          <input
+            id="id_username"
+            name="username"
+            type="text"
+            class="glass-input"
+            value="{{ form.username.value|default:'' }}"
+            placeholder="مثلاً: علی محمدی"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="id_phone">شماره موبایل (۱۱ رقم)</label>
+        <div class="glass-input-wrap">
+          <input
+            id="id_phone"
+            name="phone"
+            type="tel"
+            dir="ltr"
+            inputmode="numeric"
+            maxlength="11"
+            class="glass-input"
+            value="{{ form.phone.value|default:'' }}"
+            placeholder="09123456789"
+            required
+          />
+        </div>
+      </div>
+
+      {% if error_message %}
+      <div class="login-error">{{ error_message }}</div>
+      {% endif %}
+
+      <button type="submit" class="login-submit-btn">
+        <span>ورود به منوی انتخاب بازی</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="login-footer">شعبه مرکزی گیم‌لند · سفارش لوکال و ارسال مستقیم به صندوق</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var btn = document.getElementById('login-theme-btn');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('gameland_theme', isDark ? 'dark' : 'light');
+      });
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'gameland/base.html' %}
+
+{% block title %}مرحله ۲: نوع حافظه و ظرفیت | گیم‌لند{% endblock %}
+
+{% block content %}
+<section>
+  <div class="stage-head">
+    <div>
+      <span class="stage-kicker">مرحله ۲ از ۴ · حافظه داخلی، هارد اکسترنال یا هر دو</span>
+      <h1 class="stage-title">انتخاب نوع حافظه و ظرفیت مجزا</h1>
+      <p class="stage-desc">می‌توانید یک یا همزمان هر دو نوع حافظه را فعال کنید. نرخ حافظه داخلی ثابت و نرخ هارد اکسترنال بر حسب گیگابایت است.</p>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'gameland:step2_storage' %}" id="step2-form">
+    {% csrf_token %}
+    <input type="hidden" name="internal_enabled" id="field-internal-enabled" value="{{ internal_enabled|yesno:'1,0' }}" />
+    <input type="hidden" name="external_enabled" id="field-external-enabled" value="{{ external_enabled|yesno:'1,0' }}" />
+    <input type="hidden" name="internal_capacity_gb" id="field-internal-cap" value="{{ internal_capacity_gb|default:selected_submodel.default_capacity_gb }}" />
+    <input type="hidden" name="external_capacity_gb" id="field-external-cap" value="{{ external_capacity_gb|default:1000 }}" />
+
+    <div class="storage-grid">
+      <button type="button" id="card-internal-toggle" class="cyber3d-container">
+        <div class="cyber3d-canvas">
+          {% for i in "1234567890123456789012345" %}<div class="cyber3d-tracker cyber3d-tr-{{ forloop.counter }}"></div>{% endfor %}
+          <div class="cyber3d-card {% if internal_enabled %}is-selected{% endif %}" id="cyber-internal">
+            <div class="cyber3d-glowing-elements"><div class="cyber3d-glow-1"></div><div class="cyber3d-glow-2"></div><div class="cyber3d-glow-3"></div></div>
+            <div class="cyber3d-corner-elements"><span></span><span></span><span></span><span></span></div>
+            <div class="cyber3d-scan-line"></div>
+            <div class="cyber3d-card-content">
+              <div>
+                <span class="tag-badge is-primary">نرخ ثابت پکیج</span>
+                <h3 class="cyber3d-title">حافظه داخلی کنسول ({{ selected_submodel.name }})</h3>
+                <p class="cyber3d-desc">نصب هر تعداد بازی تا سقف ظرفیت بدون تغییر قیمت نهایی.</p>
+              </div>
+              <div class="cyber3d-footer-meta">
+                <span class="price-highlight">{{ selected_submodel.internal_fixed_fee }} تومان</span>
+                <span class="tag-badge is-emerald">{% if internal_enabled %}فعال ✓{% else %}انتخاب{% endif %}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" id="card-external-toggle" class="cyber3d-container">
+        <div class="cyber3d-canvas">
+          {% for i in "1234567890123456789012345" %}<div class="cyber3d-tracker cyber3d-tr-{{ forloop.counter }}"></div>{% endfor %}
+          <div class="cyber3d-card {% if external_enabled %}is-selected{% endif %}" id="cyber-external">
+            <div class="cyber3d-glowing-elements"><div class="cyber3d-glow-1"></div><div class="cyber3d-glow-2"></div><div class="cyber3d-glow-3"></div></div>
+            <div class="cyber3d-corner-elements"><span></span><span></span><span></span><span></span></div>
+            <div class="cyber3d-scan-line"></div>
+            <div class="cyber3d-card-content">
+              <div>
+                <span class="tag-badge is-sky">نرخ بر حسب حجم بازی</span>
+                <h3 class="cyber3d-title">هارد اکسترنال (USB 3.0)</h3>
+                <p class="cyber3d-desc">محاسبه دقیق بر اساس جمع حجم بازی‌های انتخابی روی هارد.</p>
+              </div>
+              <div class="cyber3d-footer-meta">
+                <span class="price-highlight is-sky">{{ external_price_per_gb|default:1500 }} تومان / گیگ</span>
+                <span class="tag-badge is-emerald">{% if external_enabled %}فعال ✓{% else %}انتخاب{% endif %}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <div class="capacity-panels-grid">
+      <div class="panel-card {% if not internal_enabled %}hidden{% endif %}" id="panel-internal-cap">
+        <h3 style="margin:0;font-size:16px;font-weight:800">ظرفیت آزاد حافظه داخلی کنسول</h3>
+        <div class="capacity-radio-grid">
+          {% for cap in internal_capacities %}
+          <button
+            type="button"
+            class="earwig-poda {% if cap == internal_capacity_gb %}is-active{% endif %}"
+            data-django-radio="field-internal-cap"
+            data-value="{{ cap }}"
+          >
+            <div class="earwig-glow"></div><div class="earwig-darkBorderBg"></div><div class="earwig-white"></div><div class="earwig-border"></div>
+            <div class="earwig-main"><div class="earwig-radio-surface"><strong>{{ cap }} GB</strong><span class="earwig-radio-dot"></span></div></div>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel-card {% if not external_enabled %}hidden{% endif %}" id="panel-external-cap">
+        <h3 style="margin:0;font-size:16px;font-weight:800">ظرفیت هارد اکسترنال</h3>
+        <div class="capacity-radio-grid">
+          {% for cap in external_capacities %}
+          <button
+            type="button"
+            class="earwig-poda {% if cap == external_capacity_gb %}is-active{% endif %}"
+            data-django-radio="field-external-cap"
+            data-value="{{ cap }}"
+          >
+            <div class="earwig-glow"></div><div class="earwig-darkBorderBg"></div><div class="earwig-white"></div><div class="earwig-border"></div>
+            <div class="earwig-main"><div class="earwig-radio-surface"><strong>{{ cap }} GB</strong><span class="earwig-radio-dot"></span></div></div>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="step-nav-footer">
+      <a href="{% url 'gameland:step1_console' %}" class="btn-secondary" style="text-decoration:none">بازگشت به مرحله قبل</a>
+      <button type="submit" id="step2-submit" class="btn-primary">ادامه و مشاهده بازی‌های سازگار</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var intField = document.getElementById('field-internal-enabled');
+    var extField = document.getElementById('field-external-enabled');
+    var submitBtn = document.getElementById('step2-submit');
+
+    function sync() {
+      var intOn = intField.value === '1';
+      var extOn = extField.value === '1';
+      document.getElementById('cyber-internal').classList.toggle('is-selected', intOn);
+      document.getElementById('cyber-external').classList.toggle('is-selected', extOn);
+      document.getElementById('panel-internal-cap').classList.toggle('hidden', !intOn);
+      document.getElementById('panel-external-cap').classList.toggle('hidden', !extOn);
+      submitBtn.disabled = !intOn && !extOn;
+    }
+
+    document.getElementById('card-internal-toggle').addEventListener('click', function () {
+      intField.value = intField.value === '1' ? '0' : '1';
+      sync();
+    });
+    document.getElementById('card-external-toggle').addEventListener('click', function () {
+      extField.value = extField.value === '1' ? '0' : '1';
+      sync();
+    });
+    sync();
+  })();
+</script>
+{% endblock %}

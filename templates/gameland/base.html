@@ -1,0 +1,103 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}منوی دیجیتال گیم‌لند{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/gameland.css' %}" />
+    <script>
+      (function () {
+        var t = localStorage.getItem('gameland_theme') || 'dark';
+        if (t === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      })();
+    </script>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body data-django-mode="mvt">
+    {% block body_wrapper %}
+    <div class="app-shell">
+      <header class="top-header no-print">
+        <div class="container-max top-header-inner">
+          <a href="{% url 'gameland:step1_console' %}" class="brand-wordmark font-display" style="text-decoration:none">
+            {{ brand_name|default:"گیم‌لند" }} <span style="color:var(--primary)">MENU</span>
+          </a>
+
+          <nav class="header-nav" aria-label="مراحل سفارش">
+            <a href="{% url 'gameland:step1_console' %}" class="nav-step-link {% if current_step == 1 %}is-active{% endif %}" style="text-decoration:none">۱. کنسول و مدل</a>
+            <a href="{% url 'gameland:step2_storage' %}" class="nav-step-link {% if current_step == 2 %}is-active{% endif %}" style="text-decoration:none">۲. نوع و ظرفیت حافظه</a>
+            <a href="{% url 'gameland:step3_games' %}" class="nav-step-link {% if current_step == 3 %}is-active{% endif %}" style="text-decoration:none">۳. انتخاب بازی‌ها</a>
+            <a href="{% url 'gameland:step4_checkout' %}" class="nav-step-link {% if current_step == 4 %}is-active{% endif %}" style="text-decoration:none">۴. صندوق و پیش‌فاکتور</a>
+          </nav>
+
+          <a href="{% url 'gameland:step4_checkout' %}" class="header-cart-btn" style="text-decoration:none">
+            <span>سبد ({{ cart_count|default:0 }})</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="mobile-step-strip no-print">
+        <a href="{% url 'gameland:step1_console' %}" class="mobile-step-chip {% if current_step == 1 %}is-active{% endif %}" style="text-decoration:none">۱. کنسول</a>
+        <a href="{% url 'gameland:step2_storage' %}" class="mobile-step-chip {% if current_step == 2 %}is-active{% endif %}" style="text-decoration:none">۲. حافظه</a>
+        <a href="{% url 'gameland:step3_games' %}" class="mobile-step-chip {% if current_step == 3 %}is-active{% endif %}" style="text-decoration:none">۳. بازی‌ها</a>
+        <a href="{% url 'gameland:step4_checkout' %}" class="mobile-step-chip {% if current_step == 4 %}is-active{% endif %}" style="text-decoration:none">۴. صندوق</a>
+      </div>
+
+      <div class="hud-toolbar no-print">
+        <div class="container-max hud-toolbar-inner">
+          <div class="hud-customer-meta">
+            <span class="hud-customer-name">{{ request.session.customer_name|default:"مشتری گرامی" }}</span>
+            {% if request.session.customer_phone %}
+            <span class="font-mono-num">({{ request.session.customer_phone }})</span>
+            {% endif %}
+            {% if selected_submodel %}
+            <span>· {{ selected_submodel.name }}</span>
+            {% endif %}
+          </div>
+
+          <div class="hud-controls">
+            <div class="mission-meter">
+              <span class="mission-meter-label">مرحله {{ current_step|default:1 }} از ۴</span>
+              <div class="mission-meter-track">
+                <div class="mission-meter-fill" style="width: {% widthratio current_step|default:1 4 100 %}%"></div>
+              </div>
+            </div>
+            <button type="button" id="mvt-theme-toggle" class="toolbar-btn">تغییر تم</button>
+            <a href="{% url 'gameland:logout' %}" class="toolbar-btn" style="text-decoration:none">خروج</a>
+          </div>
+        </div>
+      </div>
+
+      <main class="main-content container-max">
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="app-footer no-print">
+        {{ brand_name|default:"گیم‌لند" }} · منوی دیجیتال انتخاب و نصب بازی کنسولی
+      </footer>
+    </div>
+    {% endblock %}
+
+    <script src="{% static 'js/data.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    <script>
+      (function () {
+        var btn = document.getElementById('mvt-theme-toggle');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('gameland_theme', isDark ? 'dark' : 'light');
+          });
+        }
+      })();
+    </script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

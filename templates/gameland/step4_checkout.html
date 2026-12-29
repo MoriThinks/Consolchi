@@ -1,0 +1,100 @@
+{% extends 'gameland/base.html' %}
+
+{% block title %}مرحله ۴: پیش‌فاکتور و ارسال به صندوق | گیم‌لند{% endblock %}
+
+{% block content %}
+{% if order_ticket %}
+<section>
+  <div class="ticket-card">
+    <div class="ticket-header">
+      <div>
+        <span class="tag-badge is-emerald">سفارش در صندوق ثبت شد ✓</span>
+        <h1 style="margin:8px 0 4px;font-size:22px;font-weight:900">قبض سفارش گیم‌لند</h1>
+        <p class="muted-text" style="margin:0">کد سفارش زیر را به صندوقدار ارائه دهید.</p>
+      </div>
+      <div class="tag-badge is-primary font-mono-num" style="font-size:18px;padding:10px 16px">{{ order_ticket.order_code }}</div>
+    </div>
+
+    <div class="ticket-meta-grid">
+      <div class="spec-box"><div class="spec-box-label">شماره نوبت</div><div class="spec-box-value">{{ order_ticket.queue_number }}</div></div>
+      <div class="spec-box"><div class="spec-box-label">مدل کنسول</div><div class="spec-box-value">{{ order_ticket.submodel_name }}</div></div>
+      <div class="spec-box"><div class="spec-box-label">مشتری</div><div class="spec-box-value">{{ order_ticket.customer_name }}</div></div>
+      <div class="spec-box"><div class="spec-box-label">جمع کل</div><div class="spec-box-value">{{ order_ticket.total_cost }} تومان</div></div>
+    </div>
+
+    <div class="ticket-actions no-print">
+      <button type="button" class="btn-primary" onclick="window.print()">چاپ رسید</button>
+      <a href="{% url 'gameland:step1_console' %}" class="btn-secondary" style="text-decoration:none">سفارش جدید</a>
+    </div>
+  </div>
+</section>
+{% else %}
+<section>
+  <div class="stage-head">
+    <div>
+      <span class="stage-kicker">مرحله ۴ از ۴ · تفکیک مالی حافظه داخلی و اکسترنال</span>
+      <h1 class="stage-title">بازبینی نهایی و ارسال به صندوق</h1>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'gameland:step4_checkout' %}">
+    {% csrf_token %}
+    <div class="checkout-grid">
+      <div>
+        {% if internal_games %}
+        <div class="panel-card" style="margin-bottom:16px">
+          <h3 class="checkout-section-title">
+            <span>حافظه داخلی ({{ selected_submodel.name }})</span>
+            <span class="tag-badge is-primary">نرخ ثابت: {{ internal_cost }} تومان</span>
+          </h3>
+          <div class="checkout-items-list">
+            {% for g in internal_games %}
+            <div class="checkout-item-row">
+              <strong>{{ g.persian_title }}</strong>
+              <span class="muted-text font-mono-num">{{ g.size_gb }} GB</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if external_games %}
+        <div class="panel-card" style="margin-bottom:16px">
+          <h3 class="checkout-section-title">
+            <span>هارد اکسترنال USB 3.0</span>
+            <span class="tag-badge is-sky">نرخ حجمی: {{ external_cost }} تومان</span>
+          </h3>
+          <div class="checkout-items-list">
+            {% for g in external_games %}
+            <div class="checkout-item-row">
+              <strong>{{ g.persian_title }}</strong>
+              <span class="muted-text font-mono-num">{{ g.size_gb }} GB</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="panel-card">
+          <label for="id_note" style="display:block;font-size:13px;font-weight:800;margin-bottom:8px">توضیحات برای تکنسین (اختیاری)</label>
+          <textarea id="id_note" name="customer_note" class="note-textarea" placeholder="یادداشت برای صندوقدار یا نصاب..."></textarea>
+        </div>
+      </div>
+
+      <aside class="panel-card">
+        <h3 class="checkout-section-title"><span>خلاصه پرداخت در صندوق</span></h3>
+        {% if internal_games %}
+        <div class="summary-line"><span>پکیج ثابت حافظه داخلی</span><strong>{{ internal_cost }} تومان</strong></div>
+        {% endif %}
+        {% if external_games %}
+        <div class="summary-line"><span>هارد اکسترنال ({{ external_used_gb }} GB)</span><strong>{{ external_cost }} تومان</strong></div>
+        {% endif %}
+        <div class="summary-total"><span>جمع کل</span><span class="price-highlight">{{ total_cost }} تومان</span></div>
+        <button type="submit" class="btn-success" style="width:100%;margin-top:16px">ارسال نهایی سفارش به صندوق</button>
+        <a href="{% url 'gameland:step3_games' %}" class="btn-secondary" style="width:100%;margin-top:10px;text-decoration:none">بازگشت و ویرایش بازی‌ها</a>
+      </aside>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'gameland/base.html' %}
+{% load static %}
+
+{% block title %}مرحله ۱: انتخاب کنسول و زیرمدل | گیم‌لند{% endblock %}
+
+{% block content %}
+<section>
+  <div class="stage-head">
+    <div>
+      <span class="stage-kicker">مرحله ۱ از ۴ · انتخاب کنسول و مدل دقیق</span>
+      <h1 class="stage-title">کنسول و زیرمدل خود را انتخاب کنید</h1>
+      <p class="stage-desc">پس از انتخاب خانواده کنسول، زیرمدل دقیق (مانند Fat، Slim، Pro یا OLED) را انتخاب کنید تا بازی‌های سازگار فیلتر شوند.</p>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'gameland:step1_console' %}" id="step1-form">
+    {% csrf_token %}
+    <input type="hidden" name="console_id" id="input-console-id" value="{{ selected_console_id|default:'' }}" />
+    <input type="hidden" name="submodel_id" id="input-submodel-id" value="{{ selected_submodel_id|default:'' }}" />
+
+    <div class="console-grid">
+      {% for c in consoles %}
+      <button
+        type="button"
+        class="console-card {% if c.id == selected_console_id %}is-selected{% endif %}"
+        data-console-id="{{ c.id }}"
+      >
+        <div class="console-media">
+          <img src="{% static c.image_path %}" alt="{{ c.name }}" loading="lazy" />
+          <div class="console-media-scrim"></div>
+          <div class="console-media-title">
+            <div>
+              <span class="tag-badge is-dark">{{ c.popular_note }}</span>
+              <h3 style="margin:6px 0 0;font-size:18px;font-weight:800">{{ c.name }}</h3>
+            </div>
+            <span class="font-display" style="font-size:12px;opacity:.85">{{ c.english_name }}</span>
+          </div>
+        </div>
+        <div class="console-body">
+          <p style="margin:0;font-size:13px;color:var(--text-muted)">{{ c.description }}</p>
+        </div>
+      </button>
+      {% endfor %}
+    </div>
+
+    {% for c in consoles %}
+    <div
+      class="submodel-section {% if c.id != selected_console_id %}hidden{% endif %}"
+      data-submodel-group="{{ c.id }}"
+    >
+      <h3 style="margin:0;font-size:18px;font-weight:800">زیرمدل‌های {{ c.name }}</h3>
+      <div class="submodel-grid">
+        {% for sm in c.submodels.all %}
+        <button
+          type="button"
+          class="submodel-card {% if sm.id == selected_submodel_id %}is-selected{% endif %}"
+          data-submodel-id="{{ sm.id }}"
+          data-parent-console="{{ c.id }}"
+        >
+          <div>
+            <span class="tag-badge is-primary">{{ sm.badge }}</span>
+            <h4 style="margin:10px 0 4px;font-size:15px;font-weight:800">{{ sm.name }}</h4>
+            <p style="margin:0;font-size:12px;color:var(--text-muted)">{{ sm.description }}</p>
+          </div>
+          <div class="cyber3d-footer-meta">
+            <span class="muted-text">نرخ ثابت حافظه داخلی:</span>
+            <span class="price-highlight">{{ sm.internal_fixed_fee }} تومان</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="step-nav-footer">
+      <span></span>
+      <button type="submit" class="btn-primary" id="step1-submit" {% if not selected_submodel_id %}disabled{% endif %}>
+        ادامه و انتخاب نوع حافظه
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var cInput = document.getElementById('input-console-id');
+    var sInput = document.getElementById('input-submodel-id');
+    var submitBtn = document.getElementById('step1-submit');
+
+    document.querySelectorAll('[data-console-id]').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var cid = card.getAttribute('data-console-id');
+        cInput.value = cid;
+        sInput.value = '';
+        submitBtn.disabled = true;
+
+        document.querySelectorAll('[data-console-id]').forEach(function (el) {
+          el.classList.toggle('is-selected', el === card);
+        });
+        document.querySelectorAll('[data-submodel-group]').forEach(function (grp) {
+          grp.classList.toggle('hidden', grp.getAttribute('data-submodel-group') !== cid);
+        });
+        document.querySelectorAll('[data-submodel-id]').forEach(function (el) {
+          el.classList.remove('is-selected');
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-submodel-id]').forEach(function (smCard) {
+      smCard.addEventListener('click', function () {
+        var sid = smCard.getAttribute('data-submodel-id');
+        cInput.value = smCard.getAttribute('data-parent-console');
+        sInput.value = sid;
+        submitBtn.disabled = false;
+
+        document.querySelectorAll('[data-submodel-id]').forEach(function (el) {
+          el.classList.toggle('is-selected', el === smCard);
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'gameland/base.html' %}
+{% load static %}
+
+{% block title %}مرحله ۳: انتخاب بازی‌های سازگار | گیم‌لند{% endblock %}
+
+{% block content %}
+<section>
+  <div class="stage-head">
+    <div>
+      <span class="stage-kicker">مرحله ۳ از ۴ · بازی‌های سازگار با {{ selected_submodel.name }}</span>
+      <h1 class="stage-title">انتخاب بازی‌ها و مقصد نصب</h1>
+      <p class="stage-desc">تنها بازی‌های سازگار با مدل انتخاب‌شده نمایش داده می‌شوند. برای هر بازی مشخص کنید روی کنسول یا هارد نصب شود.</p>
+    </div>
+  </div>
+
+  <div class="dual-meters-grid {% if internal_enabled and external_enabled %}has-two{% endif %}">
+    {% if internal_enabled %}
+    <div class="meter-card" id="meter-internal" data-cap="{{ internal_capacity_gb }}">
+      <div class="card-row-between">
+        <strong>حافظه داخلی (نرخ ثابت: {{ selected_submodel.internal_fixed_fee }} ت)</strong>
+        <span class="font-mono-num" id="meter-internal-text">0 / {{ internal_capacity_gb }} GB</span>
+      </div>
+      <div class="meter-bar-track"><div class="meter-bar-fill" id="meter-internal-bar" style="width:0%"></div></div>
+    </div>
+    {% endif %}
+    {% if external_enabled %}
+    <div class="meter-card" id="meter-external" data-cap="{{ external_capacity_gb }}" data-rate="{{ external_price_per_gb|default:1500 }}">
+      <div class="card-row-between">
+        <strong>هارد اکسترنال (نرخ حجمی: <span id="meter-external-cost">0</span> ت)</strong>
+        <span class="font-mono-num" id="meter-external-text">0 / {{ external_capacity_gb }} GB</span>
+      </div>
+      <div class="meter-bar-track"><div class="meter-bar-fill is-external" id="meter-external-bar" style="width:0%"></div></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="panel-card search-toolbar">
+    <div class="earwig-poda">
+      <div class="earwig-glow"></div><div class="earwig-darkBorderBg"></div><div class="earwig-white"></div><div class="earwig-border"></div>
+      <div class="earwig-main">
+        <input id="mvt-game-search" class="earwig-input" type="search" placeholder="جست‌وجوی بازی در بین عناوین سازگار..." />
+      </div>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'gameland:step3_games' %}">
+    {% csrf_token %}
+    <div class="games-grid" id="mvt-games-grid">
+      {% for game in compatible_games %}
+      <article class="game-card theme-{{ game.theme|default:'purple' }}" data-search="{{ game.persian_title }} {{ game.title }} {{ game.category_label }}" data-size="{{ game.size_gb }}">
+        <div>
+          <div class="game-cover-wrap">
+            <img src="{% static game.cover_path %}" alt="{{ game.persian_title }}" loading="lazy" />
+            <div class="game-cover-overlay">
+              <span class="tag-badge is-dark">{{ game.category_label }}</span>
+              <span class="tag-badge is-dark font-mono-num">{{ game.size_gb }} GB</span>
+            </div>
+          </div>
+          <h3 class="game-title">{{ game.persian_title }}</h3>
+          <p class="game-eng-title">{{ game.title }}</p>
+          <p class="game-desc">{{ game.short_description }}</p>
+        </div>
+
+        <div class="target-switcher" style="margin-top:14px">
+          {% if internal_enabled %}
+          <label class="target-chip" style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer">
+            <input type="checkbox" name="internal_games" value="{{ game.id }}" data-drive="internal" data-gb="{{ game.size_gb }}" {% if game.id in selected_internal_ids %}checked{% endif %} />
+            <span>نصب روی کنسول</span>
+          </label>
+          {% endif %}
+          {% if external_enabled %}
+          <label class="target-chip" style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer">
+            <input type="checkbox" name="external_games" value="{{ game.id }}" data-drive="external" data-gb="{{ game.size_gb }}" {% if game.id in selected_external_ids %}checked{% endif %} />
+            <span>نصب روی هارد</span>
+          </label>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="step-nav-footer">
+      <a href="{% url 'gameland:step2_storage' %}" class="btn-secondary" style="text-decoration:none">ویرایش حافظه</a>
+      <button type="submit" class="btn-primary">ادامه و بازبینی نهایی فاکتور</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    function updateMeters() {
+      var intSum = 0, extSum = 0;
+      document.querySelectorAll('#mvt-games-grid .game-card').forEach(function (card) {
+        var intCb = card.querySelector('input[data-drive="internal"]');
+        var extCb = card.querySelector('input[data-drive="external"]');
+        var intOn = Boolean(intCb && intCb.checked);
+        var extOn = Boolean(extCb && extCb.checked);
+        if (intCb && intCb.parentElement) {
+          intCb.parentElement.classList.toggle('is-active-internal', intOn);
+        }
+        if (extCb && extCb.parentElement) {
+          extCb.parentElement.classList.toggle('is-active-external', extOn);
+        }
+        card.classList.toggle('is-selected', intOn || extOn);
+      });
+
+      document.querySelectorAll('input[data-drive="internal"]:checked').forEach(function (el) {
+        intSum += Number(el.getAttribute('data-gb') || 0);
+      });
+      document.querySelectorAll('input[data-drive="external"]:checked').forEach(function (el) {
+        extSum += Number(el.getAttribute('data-gb') || 0);
+      });
+
+      var mInt = document.getElementById('meter-internal');
+      if (mInt) {
+        var cap = Number(mInt.getAttribute('data-cap') || 1);
+        document.getElementById('meter-internal-text').textContent = intSum + ' / ' + cap + ' GB';
+        document.getElementById('meter-internal-bar').style.width = Math.min(100, Math.round((intSum / cap) * 100)) + '%';
+        mInt.classList.toggle('is-over', intSum > cap);
+      }
+      var mExt = document.getElementById('meter-external');
+      if (mExt) {
+        var eCap = Number(mExt.getAttribute('data-cap') || 1);
+        var rate = Number(mExt.getAttribute('data-rate') || 1500);
+        document.getElementById('meter-external-text').textContent = extSum + ' / ' + eCap + ' GB';
+        document.getElementById('meter-external-cost').textContent = (extSum * rate).toLocaleString();
+        document.getElementById('meter-external-bar').style.width = Math.min(100, Math.round((extSum / eCap) * 100)) + '%';
+        mExt.classList.toggle('is-over', extSum > eCap);
+      }
+    }
+
+    document.querySelectorAll('input[data-drive]').forEach(function (cb) {
+      cb.addEventListener('change', updateMeters);
+    });
+    updateMeters();
+
+    var search = document.getElementById('mvt-game-search');
+    if (search) {
+      search.addEventListener('input', function () {
+        var q = search.value.trim().toLowerCase();
+        document.querySelectorAll('#mvt-games-grid .game-card').forEach(function (card) {
+          var txt = (card.getAttribute('data-search') || '').toLowerCase();
+          card.classList.toggle('hidden', q && txt.indexOf(q) === -1);
+        });
+      });
+    }
+  })();
+</script>
+{% endblock %}

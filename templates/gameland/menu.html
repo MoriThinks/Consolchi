@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منوی دیجیتال گیم‌لند | انتخاب کنسول، حافظه و بازی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/gameland.css' %}" />
+    <script>
+      (function () {
+        var t = localStorage.getItem('gameland_theme') || 'dark';
+        if (t === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app-root"></div>
+
+    <script>
+      window.GAMELAND_CONFIG = {
+        csrfToken: "{{ csrf_token }}",
+        orderEndpoint: "{{ order_endpoint|default:'' }}"
+      };
+    </script>
+    <script src="{% static 'js/data.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+  </body>
+</html>
